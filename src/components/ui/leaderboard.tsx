@@ -1,4 +1,11 @@
-import { forwardRef, type HTMLAttributes, createContext, useContext } from 'react';
+'use client';
+
+import {
+  createContext,
+  forwardRef,
+  type HTMLAttributes,
+  useContext,
+} from 'react';
 import { twMerge } from 'tailwind-merge';
 
 const LeaderboardContext = createContext<{
@@ -8,37 +15,46 @@ const LeaderboardContext = createContext<{
 
 export interface LeaderboardTableProps extends HTMLAttributes<HTMLDivElement> {}
 
-export const LeaderboardTable = forwardRef<HTMLDivElement, LeaderboardTableProps>(
-  ({ className, children, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={twMerge('border border-border-primary rounded-lg overflow-hidden', className)}
-        {...props}
-      >
-        {children}
-      </div>
-    );
-  }
-);
+export const LeaderboardTable = forwardRef<
+  HTMLDivElement,
+  LeaderboardTableProps
+>(({ className, children, ...props }, ref) => {
+  return (
+    <div
+      ref={ref}
+      className={twMerge(
+        'border border-border-primary rounded-lg overflow-hidden',
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+});
 
 LeaderboardTable.displayName = 'LeaderboardTable';
 
-export interface LeaderboardHeaderProps extends HTMLAttributes<HTMLDivElement> {}
+export interface LeaderboardHeaderProps
+  extends HTMLAttributes<HTMLDivElement> {}
 
-export const LeaderboardHeader = forwardRef<HTMLDivElement, LeaderboardHeaderProps>(
-  ({ className, children, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={twMerge('flex items-center h-10 px-5 bg-surface border-b border-border-primary', className)}
-        {...props}
-      >
-        {children}
-      </div>
-    );
-  }
-);
+export const LeaderboardHeader = forwardRef<
+  HTMLDivElement,
+  LeaderboardHeaderProps
+>(({ className, children, ...props }, ref) => {
+  return (
+    <div
+      ref={ref}
+      className={twMerge(
+        'flex items-center h-10 px-5 bg-surface border-b border-border-primary',
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+});
 
 LeaderboardHeader.displayName = 'LeaderboardHeader';
 
@@ -52,7 +68,10 @@ export const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
       <LeaderboardContext.Provider value={{ rank }}>
         <div
           ref={ref}
-          className={twMerge('flex items-start px-5 py-4 border-b border-border-primary last:border-b-0', className)}
+          className={twMerge(
+            'flex items-start px-5 py-4 border-b border-border-primary last:border-b-0',
+            className
+          )}
           {...props}
         >
           {children}
@@ -94,8 +113,18 @@ export const LeaderboardCell = forwardRef<HTMLDivElement, LeaderboardCellProps>(
     };
 
     return (
-      <div ref={ref} className={twMerge(variantStyles[variant], className)} {...props}>
-        <span className={twMerge('font-mono font-normal', sizeStyles[variant], textStyles[variant])}>
+      <div
+        ref={ref}
+        className={twMerge(variantStyles[variant], className)}
+        {...props}
+      >
+        <span
+          className={twMerge(
+            'font-mono font-normal',
+            sizeStyles[variant],
+            textStyles[variant]
+          )}
+        >
           {children}
         </span>
       </div>
@@ -105,16 +134,22 @@ export const LeaderboardCell = forwardRef<HTMLDivElement, LeaderboardCellProps>(
 
 LeaderboardCell.displayName = 'LeaderboardCell';
 
-export interface LeaderboardFooterProps extends HTMLAttributes<HTMLDivElement> {}
+export interface LeaderboardFooterProps
+  extends HTMLAttributes<HTMLDivElement> {}
 
-export const LeaderboardFooter = forwardRef<HTMLDivElement, LeaderboardFooterProps>(
-  ({ className, children, ...props }, ref) => {
-    return (
-      <div ref={ref} className={twMerge('flex justify-center', className)} {...props}>
-        {children}
-      </div>
-    );
-  }
-);
+export const LeaderboardFooter = forwardRef<
+  HTMLDivElement,
+  LeaderboardFooterProps
+>(({ className, children, ...props }, ref) => {
+  return (
+    <div
+      ref={ref}
+      className={twMerge('flex justify-center', className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+});
 
 LeaderboardFooter.displayName = 'LeaderboardFooter';
