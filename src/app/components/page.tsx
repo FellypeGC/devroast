@@ -1,10 +1,15 @@
-import { Button } from '@/components/ui/button';
-import { Toggle } from '@/components/ui/toggle';
+import {
+  AnalysisCardDescription,
+  AnalysisCardLabel,
+  AnalysisCardRoot,
+  AnalysisCardTitle,
+} from '@/components/ui/analysis-card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { CodeBlockWithHeader } from '@/components/ui/code-block';
 import { DiffLine } from '@/components/ui/diff-line';
-import { CodeBlock } from '@/components/ui/code-block';
-import { AnalysisCardRoot, AnalysisCardLabel, AnalysisCardTitle, AnalysisCardDescription } from '@/components/ui/analysis-card';
 import { ScoreRing } from '@/components/ui/score-ring';
+import { Toggle } from '@/components/ui/toggle';
 
 const sectionStyles = 'space-y-4';
 const titleStyles = 'text-lg font-semibold text-foreground';
@@ -66,7 +71,9 @@ export default function ComponentsPage() {
           <Badge variant="verdict">needs_serious_help</Badge>
         </div>
 
-        <h3 className="text-sm font-medium text-muted-foreground">Without Dot</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">
+          Without Dot
+        </h3>
         <div className={demoContainerStyles}>
           <Badge variant="critical" showDot={false}>
             critical
@@ -83,7 +90,10 @@ export default function ComponentsPage() {
         <div className="space-y-1 bg-input p-4 rounded-lg">
           <DiffLine variant="removed" code="var total = 0;" />
           <DiffLine variant="added" code="const total = 0;" />
-          <DiffLine variant="context" code="for (let i = 0; i < items.length; i++) {" />
+          <DiffLine
+            variant="context"
+            code="for (let i = 0; i < items.length; i++) {"
+          />
         </div>
       </section>
 
@@ -91,7 +101,7 @@ export default function ComponentsPage() {
         <h2 className={titleStyles}>CodeBlock</h2>
 
         <div className="max-w-2xl">
-          <CodeBlock
+          <CodeBlockWithHeader
             code={`function calculateTotal(items) {
   let total = 0;
   for (let i = 0; i < items.length; i++) {
@@ -111,11 +121,13 @@ export default function ComponentsPage() {
         <div className="grid gap-4 max-w-xl">
           <AnalysisCardRoot variant="critical">
             <AnalysisCardLabel>critical</AnalysisCardLabel>
-            <AnalysisCardTitle>using var instead of const/let</AnalysisCardTitle>
+            <AnalysisCardTitle>
+              using var instead of const/let
+            </AnalysisCardTitle>
             <AnalysisCardDescription>
-              the var keyword is function-scoped rather than block-scoped, which can lead to
-              unexpected behavior and bugs. modern javascript uses const for immutable
-              bindings and let for mutable ones.
+              the var keyword is function-scoped rather than block-scoped, which
+              can lead to unexpected behavior and bugs. modern javascript uses
+              const for immutable bindings and let for mutable ones.
             </AnalysisCardDescription>
           </AnalysisCardRoot>
 
@@ -123,7 +135,8 @@ export default function ComponentsPage() {
             <AnalysisCardLabel>warning</AnalysisCardLabel>
             <AnalysisCardTitle>unused variable detected</AnalysisCardTitle>
             <AnalysisCardDescription>
-              the variable &apos;total&apos; is declared but never used in this function.
+              the variable &apos;total&apos; is declared but never used in this
+              function.
             </AnalysisCardDescription>
           </AnalysisCardRoot>
 

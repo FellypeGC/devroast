@@ -1,20 +1,19 @@
+import type { HTMLAttributes } from 'react';
 import { codeToHtml } from 'shiki';
 import { twMerge } from 'tailwind-merge';
 
-export interface CodeBlockProps {
+export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   code: string;
   language?: string;
-  fileName?: string;
   showLineNumbers?: boolean;
-  className?: string;
 }
 
 export async function CodeBlock({
   code,
   language = 'javascript',
-  fileName,
   showLineNumbers = true,
   className,
+  ...props
 }: CodeBlockProps) {
   const lightTheme = 'vesper';
   const darkTheme = 'vesper';
@@ -31,23 +30,7 @@ export async function CodeBlock({
   const lines = code.split('\n');
 
   return (
-    <div
-      className={twMerge(
-        'overflow-hidden rounded-lg border border-border-primary bg-input w-[560px]',
-        className
-      )}
-    >
-      <div className="flex items-center gap-3 h-10 px-4 border-b border-border-primary bg-surface">
-        <span className="h-2.5 w-2.5 rounded-full bg-accent-red" />
-        <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-        <span className="h-2.5 w-2.5 rounded-full bg-accent-green" />
-        <div className="flex-1" />
-        {fileName && (
-          <span className="font-mono font-normal text-[12px] text-text-tertiary">
-            {fileName}
-          </span>
-        )}
-      </div>
+    <div className={twMerge('overflow-hidden bg-input', className)} {...props}>
       <div className="flex">
         {showLineNumbers && (
           <div className="flex flex-col gap-1.5 py-3 pr-3 pl-[10px] border-r border-border-primary bg-surface text-right min-w-[40px]">
@@ -70,6 +53,38 @@ export async function CodeBlock({
           />
         </div>
       </div>
+    </div>
+  );
+}
+
+export interface CodeBlockWithHeaderProps extends CodeBlockProps {
+  fileName?: string;
+}
+
+export async function CodeBlockWithHeader({
+  fileName,
+  className,
+  ...props
+}: CodeBlockWithHeaderProps) {
+  return (
+    <div
+      className={twMerge(
+        'overflow-hidden rounded-lg border border-border-primary bg-input',
+        className
+      )}
+    >
+      <div className="flex items-center gap-3 h-10 px-4 border-b border-border-primary bg-surface">
+        <span className="h-2.5 w-2.5 rounded-full bg-accent-red" />
+        <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+        <span className="h-2.5 w-2.5 rounded-full bg-accent-green" />
+        <div className="flex-1" />
+        {fileName && (
+          <span className="font-mono font-normal text-[12px] text-text-tertiary">
+            {fileName}
+          </span>
+        )}
+      </div>
+      <CodeBlock {...props} />
     </div>
   );
 }
