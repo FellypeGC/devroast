@@ -4,25 +4,42 @@
 
 NLW Operator - Aplicação para análise e "roast" de código.
 
-## Padrões
+## Documentação de Padrões
 
-### UI Components
-- Local: `src/components/ui/`
-- Composição: sub-componentes (AnalysisCardRoot, AnalysisCardTitle, etc)
-- Props: estender nativas com `HTMLAttributes`
-- Exports: named exports, nunca default
-- Estilos: Tailwind classes com variáveis do tema
-- twMerge: usar para mesclar className
+Consulte os arquivos específicos para cada área:
 
-### Estrutura
+| Área | Arquivo |
+|------|---------|
+| UI Components | `src/components/ui/AGENTS.md` |
+| Componentes | `src/components/AGENTS.md` |
+| tRPC | `src/trpc/AGENTS.md` |
+| Specs | `specs/AGENTS.md` |
+
+## Estrutura
+
 ```
 src/
-├── app/           # Next.js App Router
-├── components/ui/ # Componentes genéricos
-└── lib/          # Utilitários
+├── app/              # Next.js App Router
+├── components/
+│   ├── ui/           # Componentes genéricos
+│   ├── metrics/      # Componentes de métricas
+│   └── *.tsx         # Componentes de features
+├── db/               # Drizzle ORM
+├── trpc/             # tRPC API layer
+└── hooks/            # Custom hooks
 ```
 
-### Convenções
-- Variantes: objetos simples (não tailwind-variants)
-- Estado: Client Components com 'use client'
-- Tipos: TypeScript strict
+## Stack Principal
+
+- **Frontend**: Next.js 16 (App Router), React 19, Tailwind CSS 4
+- **API**: tRPC + TanStack React Query
+- **Database**: PostgreSQL + Drizzle ORM
+- **Animações**: NumberFlow para números animados
+- **Code Highlighting**: Shiki + highlight.js
+
+## Convenções
+
+- **Exports**: Named exports, nunca default
+- **Estado**: Client Components com `'use client'` quando necessário
+- **Tipos**: TypeScript strict mode
+- **Estilos**: Tailwind com variáveis CSS do tema
