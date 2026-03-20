@@ -8,7 +8,16 @@ export interface ScoreRingProps extends HTMLAttributes<HTMLDivElement> {
 
 export const ScoreRing = forwardRef<HTMLDivElement, ScoreRingProps>(
   ({ className, score, maxScore = 10, ...props }, ref) => {
-    const percentage = (score / maxScore) * 100;
+    const clampedScore = Math.max(0, Math.min(maxScore, score));
+    const percentage = (clampedScore / maxScore) * 100;
+    const circumference = 2 * Math.PI * 86;
+    const dashOffset = circumference - (percentage / 100) * circumference;
+    const progressColor =
+      score >= 7
+        ? 'var(--color-accent-green)'
+        : score >= 4
+          ? 'var(--color-accent-amber)'
+          : 'var(--color-accent-red)';
 
     return (
       <div
@@ -39,22 +48,17 @@ export const ScoreRing = forwardRef<HTMLDivElement, ScoreRingProps>(
             cy="90"
             r="86"
             fill="none"
-            stroke="url(#gradient)"
+            stroke={progressColor}
             strokeWidth="4"
-            strokeDasharray={`${(percentage / 100) * 540.4} 540.4`}
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
             strokeLinecap="round"
+            className="transition-[stroke-dashoffset,stroke] duration-500 ease-out"
           />
-          <defs>
-            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="var(--color-accent-green)" />
-              <stop offset="35%" stopColor="var(--color-accent-amber)" />
-              <stop offset="36%" stopColor="transparent" />
-            </linearGradient>
-          </defs>
         </svg>
         <div className="flex items-baseline gap-0.5">
           <span className="font-mono font-bold text-[48px] leading-none text-foreground">
-            {score}
+            {clampedScore.toFixed(1)}
           </span>
           <span className="font-mono font-normal text-[16px] leading-none text-text-tertiary">
             /{maxScore}

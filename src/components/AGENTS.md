@@ -108,3 +108,20 @@ Exportar apenas o necessário pelo index.ts:
 ```typescript
 export { MetricsContainer } from './metrics-container';
 ```
+
+## Pattern Server + Suspense (App Router)
+
+Para blocos de dados na homepage (ex.: leaderboard):
+
+1. Criar um Server Component assíncrono para fetch
+2. Envolver no `page.tsx` com `Suspense` + skeleton fallback
+3. Passar dados para um Client Component apenas para render/interação
+
+Exemplo:
+
+```typescript
+// page.tsx
+<Suspense fallback={<ShameLeaderboardSkeleton />}>
+  <HomeShameLeaderboard />
+</Suspense>
+```

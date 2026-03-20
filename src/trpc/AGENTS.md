@@ -154,3 +154,27 @@ export function MyComponent() {
 - Server components que usam tRPC hooks precisam ser Client Components (`'use client'`)
 - Para dados que não precisam de reatividade, considere buscar no servidor diretamente com Drizzle
 - Mantenha o Provider no layout root para acesso global
+
+## RSC Caller (Server Components)
+
+Para buscar dados em Server Components sem usar hooks client, use um caller dedicado:
+
+```typescript
+// src/trpc/rsc.ts
+import { createCallerFactory, createTRPCContext } from './init';
+import { appRouter } from './routers/_app';
+
+const caller = createCallerFactory(appRouter)(createTRPCContext);
+export const serverTrpc = caller;
+```
+
+Exemplo de uso:
+
+```typescript
+import { serverTrpc } from '@/trpc/rsc';
+
+export async function MyServerComponent() {
+  const data = await serverTrpc.leaderboard.getShameLeaderboard();
+  return <div>{data.totalCount}</div>;
+}
+```

@@ -388,14 +388,14 @@ export function CodeEditor({
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
-            className="absolute top-0 left-0 w-full h-full font-mono text-xs resize-none outline-none bg-transparent text-transparent caret-[#f8f8f2] whitespace-pre"
+            className="absolute top-0 left-0 w-full h-full font-mono text-xs resize-none outline-none bg-transparent text-transparent placeholder:text-text-tertiary placeholder:opacity-100 caret-[#f8f8f2] whitespace-pre"
             style={{
               fontFamily: '"JetBrains Mono", monospace',
               lineHeight: '24px',
               paddingLeft: '16px',
               paddingRight: '16px',
             }}
-            placeholder="taste your code here..."
+            placeholder="// paste your code here..."
           />
         </div>
       </div>

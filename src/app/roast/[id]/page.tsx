@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import {
   AnalysisCardDescription,
   AnalysisCardLabel,
@@ -9,6 +11,114 @@ import { Badge } from '@/components/ui/badge';
 import { CodeBlock } from '@/components/ui/code-block';
 import { DiffLine } from '@/components/ui/diff-line';
 import { ScoreRing } from '@/components/ui/score-ring';
+import { serverTrpc } from '@/trpc/rsc';
+
+interface RoastResultView {
+  score: number;
+  verdict: string;
+  title: string;
+  language: string;
+  lines: number;
+  code: string;
+  roastComment: string | null;
+  issues: Array<{
+    variant: 'critical' | 'warning' | 'success';
+    label: string;
+    title: string;
+    description: string;
+  }>;
+  diff: Array<{
+    variant: 'removed' | 'added' | 'context';
+    code: string;
+  }>;
+}
+
+function toIssueVariant(value: unknown): 'critical' | 'warning' | 'success' {
+  if (value === 'critical' || value === 'warning' || value === 'success') {
+    return value;
+  }
+
+  return 'warning';
+}
+
+function toDiffVariant(value: unknown): 'removed' | 'added' | 'context' {
+  if (value === 'removed' || value === 'added' || value === 'context') {
+    return value;
+  }
+
+  return 'context';
+}
+
+function normalizeAnalysisResult(analysis: {
+  code: string;
+  language: string;
+  score: string | null;
+  roastComment: string | null;
+  analysisResult: unknown;
+}): RoastResultView {
+  const raw = (analysis.analysisResult ?? {}) as Record<string, unknown>;
+
+  const rawIssues = Array.isArray(raw.issues)
+    ? raw.issues
+    : [
+        {
+          variant: 'warning',
+          label: 'warning',
+          title: 'analysis unavailable',
+          description:
+            'Detailed issue extraction is unavailable for this submission.',
+        },
+      ];
+
+  const rawDiff = Array.isArray(raw.diff)
+    ? raw.diff
+    : [
+        {
+          variant: 'context',
+          code: analysis.code.split('\n')[0] ?? analysis.code,
+        },
+      ];
+
+  return {
+    score: Number(analysis.score ?? 0),
+    verdict:
+      typeof raw.verdict === 'string' ? raw.verdict : 'analysis_completed',
+    title:
+      typeof raw.title === 'string'
+        ? raw.title
+        : 'analysis completed successfully.',
+    language: analysis.language,
+    lines: analysis.code.split('\n').length,
+    code: analysis.code,
+    roastComment: analysis.roastComment,
+    issues: rawIssues
+      .map((issue) => {
+        const current = issue as Record<string, unknown>;
+        return {
+          variant: toIssueVariant(current.variant),
+          label: typeof current.label === 'string' ? current.label : 'warning',
+          title:
+            typeof current.title === 'string'
+              ? current.title
+              : 'untitled issue',
+          description:
+            typeof current.description === 'string'
+              ? current.description
+              : 'No details provided.',
+        };
+      })
+      .slice(0, 6),
+    diff: rawDiff
+      .map((line) => {
+        const current = line as Record<string, unknown>;
+        return {
+          variant: toDiffVariant(current.variant),
+          code: typeof current.code === 'string' ? current.code : '',
+        };
+      })
+      .filter((line) => line.code.length > 0),
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -17,91 +127,30 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   return {
-    title: `Roast Results | devroast`,
+    title: 'Roast Results | devroast',
     description: `Analysis for roast ${id}`,
   };
 }
 
-const roastData = {
-  score: 3.5,
-  verdict: 'needs_serious_help',
-  title:
-    'this code looks like it was written during a power outage... in 2005.',
-  lang: 'javascript',
-  lines: 16,
-  code: `function calculateTotal(items) {
-  var total = 0;
-  for (var i = 0; i < items.length; i++) {
-    total = total + items[i].price;
-  }
-  
-  if (total > 100) {
-    console.log("discount applied");
-    total = total * 0.9;
-  }
-  
-  // TODO: handle tax calculation
-  // TODO: handle currency conversion
-  
-  return total;
-}`,
-  issues: [
-    {
-      variant: 'critical' as const,
-      label: 'critical',
-      title: 'using var instead of const/let',
-      description:
-        'var is function-scoped and leads to hoisting bugs. use const by default, let when reassignment is needed.',
-    },
-    {
-      variant: 'warning' as const,
-      label: 'warning',
-      title: 'imperative loop pattern',
-      description:
-        'for loops are verbose and error-prone. use .reduce() or .map() for cleaner, functional transformations.',
-    },
-    {
-      variant: 'success' as const,
-      label: 'good',
-      title: 'clear naming conventions',
-      description:
-        'calculateTotal and items are descriptive, self-documenting names that communicate intent without comments.',
-    },
-    {
-      variant: 'success' as const,
-      label: 'good',
-      title: 'single responsibility',
-      description:
-        'the function does one thing well — calculates a total. no side effects, no mixed concerns, no hidden complexity.',
-    },
-  ],
-  diff: [
-    { variant: 'context' as const, code: 'function calculateTotal(items) {' },
-    { variant: 'removed' as const, code: '  var total = 0;' },
-    {
-      variant: 'removed' as const,
-      code: '  for (var i = 0; i < items.length; i++) {',
-    },
-    {
-      variant: 'removed' as const,
-      code: '    total = total + items[i].price;',
-    },
-    { variant: 'removed' as const, code: '  }' },
-    { variant: 'removed' as const, code: '  return total;' },
-    {
-      variant: 'added' as const,
-      code: '  return items.reduce((sum, item) => sum + item.price, 0);',
-    },
-    { variant: 'context' as const, code: '}' },
-  ],
-};
-
-export default async function RoastResultPage({
+async function RoastResultContent({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const analysis = await serverTrpc.analysis.getById({ id });
+
+  if (!analysis) {
+    notFound();
+  }
+
+  const roastData = normalizeAnalysisResult({
+    code: analysis.code,
+    language: analysis.language,
+    score: analysis.score,
+    roastComment: analysis.roastComment,
+    analysisResult: analysis.analysisResult,
+  });
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-background">
@@ -113,20 +162,20 @@ export default async function RoastResultPage({
             <p className="font-mono font-normal text-xl text-foreground max-w-[500px]">
               &quot;{roastData.title}&quot;
             </p>
+            {roastData.roastComment ? (
+              <p className="font-mono font-normal text-sm text-accent-red max-w-[520px]">
+                {roastData.roastComment}
+              </p>
+            ) : null}
             <div className="flex items-center gap-4">
               <span className="font-mono font-normal text-xs text-text-tertiary">
-                lang: {roastData.lang}
+                lang: {roastData.language}
               </span>
               <span className="text-text-tertiary">·</span>
               <span className="font-mono font-normal text-xs text-text-tertiary">
                 {roastData.lines} lines
               </span>
             </div>
-            <button className="flex items-center gap-2 px-4 py-2 border border-border-primary rounded hover:bg-border-primary/10 transition-colors w-fit">
-              <span className="font-mono font-normal text-xs text-foreground">
-                $ share_roast
-              </span>
-            </button>
           </div>
         </div>
 
@@ -144,7 +193,7 @@ export default async function RoastResultPage({
           <div className="overflow-hidden rounded-lg border border-border-primary bg-input">
             <CodeBlock
               code={roastData.code}
-              language={roastData.lang}
+              language={roastData.language}
               showLineNumbers
             />
           </div>
@@ -163,6 +212,7 @@ export default async function RoastResultPage({
           </div>
           <div className="grid grid-cols-2 gap-5">
             {roastData.issues.map((issue, index) => (
+              // biome-disable-next-line lint/suspicious/noArrayIndexKey
               <AnalysisCardRoot key={index} variant={issue.variant}>
                 <AnalysisCardLabel>{issue.label}</AnalysisCardLabel>
                 <AnalysisCardTitle>{issue.title}</AnalysisCardTitle>
@@ -188,11 +238,13 @@ export default async function RoastResultPage({
           <div className="overflow-hidden rounded-lg border border-border-primary bg-input">
             <div className="flex items-center h-10 px-4 border-b border-border-primary">
               <span className="font-mono font-medium text-xs text-text-secondary">
-                your_code.ts → improved_code.ts
+                your_code.{roastData.language} → improved_code.
+                {roastData.language}
               </span>
             </div>
             <div className="flex flex-col py-1">
               {roastData.diff.map((line, index) => (
+                // biome-disable-next-line lint/suspicious/noArrayIndexKey
                 <DiffLine key={index} variant={line.variant} code={line.code} />
               ))}
             </div>
@@ -200,5 +252,27 @@ export default async function RoastResultPage({
         </section>
       </div>
     </div>
+  );
+}
+
+function RoastResultLoadingFallback() {
+  return (
+    <div className="min-h-[calc(100vh-56px)] bg-background">
+      <div className="max-w-[960px] mx-auto px-10 py-10">
+        <p className="font-mono text-sm text-text-tertiary">loading roast...</p>
+      </div>
+    </div>
+  );
+}
+
+export default function RoastResultPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<RoastResultLoadingFallback />}>
+      <RoastResultContent params={params} />
+    </Suspense>
   );
 }
