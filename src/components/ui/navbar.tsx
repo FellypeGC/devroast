@@ -1,4 +1,5 @@
-import { type HTMLAttributes, forwardRef } from 'react';
+import Link from 'next/link';
+import { forwardRef, type HTMLAttributes } from 'react';
 import { twMerge } from 'tailwind-merge';
 
 export interface NavbarProps extends HTMLAttributes<HTMLDivElement> {
@@ -6,12 +7,13 @@ export interface NavbarProps extends HTMLAttributes<HTMLDivElement> {
   navLinks?: Array<{ label: string; href: string }>;
 }
 
-const defaultNavLinks = [
-  { label: 'leaderboard', href: '/leaderboard' },
-];
+const defaultNavLinks = [{ label: 'leaderboard', href: '/leaderboard' }];
 
 export const Navbar = forwardRef<HTMLDivElement, NavbarProps>(
-  ({ className, logoText = 'devroast', navLinks = defaultNavLinks, ...props }, ref) => {
+  (
+    { className, logoText = 'devroast', navLinks = defaultNavLinks, ...props },
+    ref
+  ) => {
     return (
       <nav
         ref={ref}
@@ -21,10 +23,14 @@ export const Navbar = forwardRef<HTMLDivElement, NavbarProps>(
         )}
         {...props}
       >
-        <div className="flex items-center gap-2">
-          <span className="font-mono font-bold text-xl text-accent-green">&gt;</span>
-          <span className="font-mono font-medium text-lg text-foreground">{logoText}</span>
-        </div>
+        <Link href="/" className="flex items-center gap-2">
+          <span className="font-mono font-bold text-xl text-accent-green">
+            &gt;
+          </span>
+          <span className="font-mono font-medium text-lg text-foreground">
+            {logoText}
+          </span>
+        </Link>
         <div className="flex items-center gap-6">
           {navLinks.map((link) => (
             <a

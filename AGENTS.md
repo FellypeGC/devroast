@@ -43,3 +43,9 @@ src/
 - **Estado**: Client Components com `'use client'` quando necessário
 - **Tipos**: TypeScript strict mode
 - **Estilos**: Tailwind com variáveis CSS do tema
+
+## Padrão Atual da Home
+
+- O bloco de shame leaderboard da homepage usa **Server Component + Suspense**.
+- O carregamento visual é feito com skeleton em fallback durante fetch dos dados.
+- Subtítulos com prefixo `//` devem ser renderizados como string JSX (não comentário JSX) para evitar conflito com lint.

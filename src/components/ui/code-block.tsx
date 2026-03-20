@@ -1,3 +1,4 @@
+import { cacheLife } from 'next/cache';
 import type { HTMLAttributes } from 'react';
 import { codeToHtml } from 'shiki';
 import { twMerge } from 'tailwind-merge';
@@ -15,6 +16,9 @@ export async function CodeBlock({
   className,
   ...props
 }: CodeBlockProps) {
+  'use cache';
+  cacheLife('hours');
+
   const lightTheme = 'vesper';
   const darkTheme = 'vesper';
 
@@ -30,7 +34,10 @@ export async function CodeBlock({
   const lines = code.split('\n');
 
   return (
-    <div className={twMerge('overflow-hidden bg-input', className)} {...props}>
+    <div
+      className={twMerge('w-full overflow-hidden bg-input', className)}
+      {...props}
+    >
       <div className="flex">
         {showLineNumbers && (
           <div className="flex flex-col gap-1.5 py-3 pr-3 pl-[10px] border-r border-border-primary bg-surface text-right min-w-[40px]">
@@ -45,10 +52,10 @@ export async function CodeBlock({
             ))}
           </div>
         )}
-        <div className="flex-1 overflow-x-auto p-3">
+        <div className="min-w-0 flex-1 overflow-x-auto p-3">
           {/* eslint-disable-next-line react/no-dangerously-set-inner-html */}
           <div
-            className="font-mono font-normal text-[13px]"
+            className="shiki-output"
             dangerouslySetInnerHTML={{ __html: html }}
           />
         </div>

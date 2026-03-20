@@ -92,10 +92,10 @@ export const LeaderboardCell = forwardRef<HTMLDivElement, LeaderboardCellProps>(
     const { rank } = useContext(LeaderboardContext);
 
     const variantStyles = {
-      rank: 'w-[50px] pt-0.5',
-      score: 'w-[70px] pt-0.5',
-      code: 'flex-1 flex flex-col gap-0.5',
-      lang: 'w-[100px] pt-0.5',
+      rank: 'w-[50px] shrink-0 pt-0.5',
+      score: 'w-[70px] shrink-0 pt-0.5',
+      code: 'flex-1 min-w-0 flex flex-col gap-0.5',
+      lang: 'w-[100px] shrink-0 pt-0.5',
     };
 
     const textStyles = {
@@ -112,21 +112,19 @@ export const LeaderboardCell = forwardRef<HTMLDivElement, LeaderboardCellProps>(
       lang: 'text-xs',
     };
 
+    const cellContentClassName = twMerge(
+      'font-mono font-normal',
+      sizeStyles[variant],
+      textStyles[variant]
+    );
+
     return (
       <div
         ref={ref}
         className={twMerge(variantStyles[variant], className)}
         {...props}
       >
-        <span
-          className={twMerge(
-            'font-mono font-normal',
-            sizeStyles[variant],
-            textStyles[variant]
-          )}
-        >
-          {children}
-        </span>
+        <span className={cellContentClassName}>{children}</span>
       </div>
     );
   }
