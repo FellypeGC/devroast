@@ -1,10 +1,10 @@
 # NLW Operator
 
-Aplicacao web para analise de codigo com feedback tecnico ou sarcastico, ranking publico e compartilhamento via Open Graph.
+Aplicação web para análise de código com feedback técnico ou sarcástico, ranking público e compartilhamento via Open Graph.
 
 Web app for code analysis with technical or sarcastic feedback, public ranking, and Open Graph sharing.
 
-## Sumario / Table of Contents
+## Sumário / Table of Contents
 
 - [Português](#português)
 - [English](#english)
@@ -13,21 +13,21 @@ Web app for code analysis with technical or sarcastic feedback, public ranking, 
 
 ## Português
 
-### O que e o projeto
+### O que é o projeto
 
-O **NLW Operator** permite colar um trecho de codigo e receber uma analise com:
+O **NLW Operator** permite colar um trecho de código e receber uma análise com:
 
 - score de qualidade
 - verdict baseado no score
-- issues tecnicas (claridade, performance, seguranca, qualidade)
+- issues técnicas (claridade, performance, segurança, qualidade)
 - suggested fix com linhas removidas/adicionadas
 
-O app tambem possui:
+O app também possui:
 
 - leaderboard na home (top 3)
 - leaderboard completo paginado (`/leaderboard`)
-- pagina de resultado individual (`/roast/[id]`)
-- imagem Open Graph dinamica por resultado compartilhavel
+- página de resultado individual (`/roast/[id]`)
+- imagem Open Graph dinâmica por resultado compartilhável
 
 ### Tecnologias utilizadas
 
@@ -46,11 +46,11 @@ src/
   app/                # Rotas App Router (home, leaderboard, roast)
   components/         # Componentes de UI e features
   db/                 # Schema e queries do banco
-  lib/roast/          # Regras de analise e integracao Gemini
+  lib/roast/          # Regras de análise e integração Gemini
   trpc/               # Routers, client e caller para server components
 ```
 
-### Variaveis de ambiente
+### Variáveis de ambiente
 
 Crie um arquivo `.env` na raiz:
 
@@ -60,14 +60,14 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-2.0-flash
 ```
 
-Observacoes:
+Observações:
 
-- `GEMINI_API_KEY` e opcional. Sem ela, o sistema usa fallback local.
-- `GEMINI_MODEL` e opcional (padrao: `gemini-2.0-flash`).
+- `GEMINI_API_KEY` é opcional. Sem ela, o sistema usa fallback local.
+- `GEMINI_MODEL` é opcional (padrão: `gemini-2.0-flash`).
 
 ### Como rodar o projeto
 
-1. Instale dependencias:
+1. Instale dependências:
 
 ```bash
 pnpm install
@@ -91,19 +91,19 @@ pnpm dev
 http://localhost:3000
 ```
 
-### Scripts disponiveis
+### Scripts disponíveis
 
 - `pnpm dev` - inicia ambiente de desenvolvimento
-- `pnpm build` - gera build de producao
-- `pnpm start` - inicia app em modo producao
-- `pnpm lint` - roda verificacao do Biome
+- `pnpm build` - gera build de produção
+- `pnpm start` - inicia app em modo produção
+- `pnpm lint` - roda verificação do Biome
 - `pnpm format` - formata com Biome
 - `pnpm db:push` - sincroniza schema com banco
-- `pnpm db:migrate` - executa migracoes
+- `pnpm db:migrate` - executa migrações
 - `pnpm db:studio` - abre Drizzle Studio
 - `pnpm db:seed` - popula dados de exemplo
 
-### Documentacao adicional
+### Documentação adicional
 
 - Guia completo PT-BR: `docs/PROJECT_GUIDE.pt-BR.md`
 - Full guide EN: `docs/PROJECT_GUIDE.en.md`
