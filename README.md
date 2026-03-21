@@ -1,32 +1,58 @@
 # NLW Operator
 
-PT-BR: Aplicacao web para analise e roast de codigo com leaderboard de submisses.
+Aplicacao web para analise de codigo com feedback tecnico ou sarcastico, ranking publico e compartilhamento via Open Graph.
 
-EN: Web app for code analysis and roast mode with a public shame leaderboard.
+Web app for code analysis with technical or sarcastic feedback, public ranking, and Open Graph sharing.
 
-## Docs
+## Sumario / Table of Contents
 
-- Portugues (guia completo): `docs/PROJECT_GUIDE.pt-BR.md`
-- English (full guide): `docs/PROJECT_GUIDE.en.md`
+- [Português](#português)
+- [English](#english)
 
-## Stack
+---
 
-- Next.js 16 (App Router), React 19, TypeScript
-- Tailwind CSS v4, Base UI, lucide-react
-- tRPC + TanStack React Query
-- PostgreSQL + Drizzle ORM
-- Shiki + highlight.js
-- Takumi ImageResponse (`@takumi-rs/image-response`) for Open Graph images
+## Português
 
-## Quick Start
+### O que e o projeto
 
-1. Install dependencies:
+O **NLW Operator** permite colar um trecho de codigo e receber uma analise com:
 
-```bash
-pnpm install
+- score de qualidade
+- verdict baseado no score
+- issues tecnicas (claridade, performance, seguranca, qualidade)
+- suggested fix com linhas removidas/adicionadas
+
+O app tambem possui:
+
+- leaderboard na home (top 3)
+- leaderboard completo paginado (`/leaderboard`)
+- pagina de resultado individual (`/roast/[id]`)
+- imagem Open Graph dinamica por resultado compartilhavel
+
+### Tecnologias utilizadas
+
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript
+- **Estilo/UI**: Tailwind CSS v4, Base UI, lucide-react
+- **Estado/Network**: TanStack React Query, tRPC
+- **Banco**: PostgreSQL, Drizzle ORM, drizzle-kit
+- **Code Highlight**: Shiki + highlight.js
+- **OG Image**: Takumi (`@takumi-rs/image-response`)
+- **Qualidade**: Biome
+
+### Arquitetura resumida
+
+```text
+src/
+  app/                # Rotas App Router (home, leaderboard, roast)
+  components/         # Componentes de UI e features
+  db/                 # Schema e queries do banco
+  lib/roast/          # Regras de analise e integracao Gemini
+  trpc/               # Routers, client e caller para server components
 ```
 
-2. Configure environment variables (`.env`):
+### Variaveis de ambiente
+
+Crie um arquivo `.env` na raiz:
 
 ```bash
 DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/nlw_operator
@@ -34,39 +60,152 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-2.0-flash
 ```
 
-3. Push database schema:
+Observacoes:
+
+- `GEMINI_API_KEY` e opcional. Sem ela, o sistema usa fallback local.
+- `GEMINI_MODEL` e opcional (padrao: `gemini-2.0-flash`).
+
+### Como rodar o projeto
+
+1. Instale dependencias:
+
+```bash
+pnpm install
+```
+
+2. Suba o schema no banco:
 
 ```bash
 pnpm db:push
 ```
 
-4. Run development server:
+3. Rode em desenvolvimento:
 
 ```bash
 pnpm dev
 ```
 
-Open: `http://localhost:3000`
+4. Abra:
 
-## Scripts
+```text
+http://localhost:3000
+```
 
-- `pnpm dev` - start dev server
+### Scripts disponiveis
+
+- `pnpm dev` - inicia ambiente de desenvolvimento
+- `pnpm build` - gera build de producao
+- `pnpm start` - inicia app em modo producao
+- `pnpm lint` - roda verificacao do Biome
+- `pnpm format` - formata com Biome
+- `pnpm db:push` - sincroniza schema com banco
+- `pnpm db:migrate` - executa migracoes
+- `pnpm db:studio` - abre Drizzle Studio
+- `pnpm db:seed` - popula dados de exemplo
+
+### Documentacao adicional
+
+- Guia completo PT-BR: `docs/PROJECT_GUIDE.pt-BR.md`
+- Full guide EN: `docs/PROJECT_GUIDE.en.md`
+
+---
+
+## English
+
+### What this project is
+
+**NLW Operator** lets users paste code and receive structured analysis with:
+
+- quality score
+- verdict derived from score
+- technical issues (clarity, performance, security, quality)
+- suggested fix with removed/added diff lines
+
+It also includes:
+
+- home leaderboard (top 3)
+- full paginated leaderboard (`/leaderboard`)
+- individual result page (`/roast/[id]`)
+- dynamic Open Graph image per shared result
+
+### Tech stack
+
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript
+- **Styling/UI**: Tailwind CSS v4, Base UI, lucide-react
+- **State/Network**: TanStack React Query, tRPC
+- **Database**: PostgreSQL, Drizzle ORM, drizzle-kit
+- **Code Highlighting**: Shiki + highlight.js
+- **OG Image**: Takumi (`@takumi-rs/image-response`)
+- **Code Quality**: Biome
+
+### Architecture (high level)
+
+```text
+src/
+  app/                # App Router routes (home, leaderboard, roast)
+  components/         # UI and feature components
+  db/                 # database schema and queries
+  lib/roast/          # analysis rules and Gemini integration
+  trpc/               # routers, client and server caller
+```
+
+### Environment variables
+
+Create a `.env` file in the project root:
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/nlw_operator
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-2.0-flash
+```
+
+Notes:
+
+- `GEMINI_API_KEY` is optional. Without it, local fallback analysis is used.
+- `GEMINI_MODEL` is optional (default: `gemini-2.0-flash`).
+
+### How to run
+
+1. Install dependencies:
+
+```bash
+pnpm install
+```
+
+2. Push DB schema:
+
+```bash
+pnpm db:push
+```
+
+3. Start development server:
+
+```bash
+pnpm dev
+```
+
+4. Open:
+
+```text
+http://localhost:3000
+```
+
+### Available scripts
+
+- `pnpm dev` - start development server
 - `pnpm build` - production build
-- `pnpm start` - start production server
-- `pnpm lint` - biome check
-- `pnpm format` - biome format
-- `pnpm db:push` - push schema
-- `pnpm db:studio` - open drizzle studio
+- `pnpm start` - run production server
+- `pnpm lint` - run Biome checks
+- `pnpm format` - format with Biome
+- `pnpm db:push` - sync schema to database
 - `pnpm db:migrate` - run migrations
-- `pnpm db:seed` - seed database
+- `pnpm db:studio` - open Drizzle Studio
+- `pnpm db:seed` - seed sample data
 
-## Features
+### Additional docs
 
-- Code input with syntax highlighting and language auto-detection
-- Serious mode and roast mode analysis
-- Dynamic roast result page with score, verdict, issues, and suggested fix
-- Home leaderboard and paginated full leaderboard
-- Dynamic Open Graph image per roast result
+- PT-BR full guide: `docs/PROJECT_GUIDE.pt-BR.md`
+- EN full guide: `docs/PROJECT_GUIDE.en.md`
 
 ---
 

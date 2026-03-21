@@ -26,19 +26,18 @@ async function ShameLeaderboardCodeCell({
 
   return (
     <div className="rounded-lg border border-border-primary overflow-hidden">
-      <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border-primary bg-surface px-3 py-2 sm:h-10 sm:flex-nowrap sm:py-0">
-        <div className="min-w-[44px] shrink-0 pt-0.5">
+      <div className="flex h-10 items-center gap-2 border-b border-border-primary bg-surface px-2 sm:gap-4 sm:px-3">
+        <div className="shrink-0 whitespace-nowrap pt-0.5">
           <span className="font-mono text-xs text-text-secondary">#</span>
           <span className="font-mono text-xs text-accent-amber">{rank}</span>
         </div>
-        <div className="min-w-[120px] shrink-0 pt-0.5">
+        <div className="min-w-0 flex-1 pt-0.5 text-center">
           <span className="font-mono text-xs text-text-secondary">score: </span>
           <span className="font-mono text-xs font-bold text-accent-red">
             {Number(score ?? 0).toFixed(1)}
           </span>
         </div>
-        <div className="hidden flex-1 min-w-0 sm:block" />
-        <div className="min-w-[90px] shrink-0 pt-0.5 sm:text-right">
+        <div className="min-w-0 shrink pt-0.5 text-right sm:ml-auto">
           <span className="font-mono text-xs text-text-secondary">
             {language}
           </span>
