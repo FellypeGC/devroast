@@ -126,9 +126,29 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  const ogImagePath = `/roast/${id}/opengraph-image`;
+
   return {
     title: 'Roast Results | devroast',
     description: `Analysis for roast ${id}`,
+    openGraph: {
+      title: 'Roast Results | devroast',
+      description: `Analysis for roast ${id}`,
+      images: [
+        {
+          url: ogImagePath,
+          width: 1200,
+          height: 630,
+          alt: 'Roast result preview image',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Roast Results | devroast',
+      description: `Analysis for roast ${id}`,
+      images: [ogImagePath],
+    },
   };
 }
 

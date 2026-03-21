@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nlw_operator_db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nlw_operator
+    networks:
+      - nlw_network
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+networks:
+  nlw_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
