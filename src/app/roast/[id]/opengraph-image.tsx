@@ -1,5 +1,6 @@
 import { ImageResponse } from '@takumi-rs/image-response';
 import { getAnalysisById } from '@/db/queries';
+import { getVerdictByScore } from '@/lib/roast/analyze-code';
 
 export const alt = 'Roast result preview image';
 export const size = {
@@ -29,8 +30,7 @@ function normalizeAnalysisResult(analysis: {
 
   return {
     score: Number(analysis.score ?? 0),
-    verdict:
-      typeof raw.verdict === 'string' ? raw.verdict : 'analysis_completed',
+    verdict: getVerdictByScore(Number(analysis.score ?? 0)),
     title:
       typeof raw.title === 'string'
         ? raw.title

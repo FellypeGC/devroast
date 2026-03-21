@@ -1,25 +1,73 @@
 # NLW Operator
 
-Uma aplicação web para analisar e dar "roast" no seu código — de forma brutalmente honesta ou em modo sarcástico.
+PT-BR: Aplicacao web para analise e roast de codigo com leaderboard de submisses.
 
-## 🚀 Funcionalidades
+EN: Web app for code analysis and roast mode with a public shame leaderboard.
 
-- **Análise de Código**: Cole seu código e receba uma avaliação detalhada
-- **Modo Roast**: Altern entre análise séria ou modo sarcástico (com direito a piadas)
-- **Leaderboard**: Veja os códigos mais "horríveis" ranqueados por pontuação de vergonha
-- **Feedback Visual**: Interface com componentes visuais intuitivos e feedback em tempo real
+## Docs
 
-## 🛠️ Tecnologias
+- Portugues (guia completo): `docs/PROJECT_GUIDE.pt-BR.md`
+- English (full guide): `docs/PROJECT_GUIDE.en.md`
 
-- **Next.js 16** — Framework React moderno
-- **Tailwind CSS v4** — Estilização
-- **Biome** — Linting e formatação
-- **Shiki** — Highlighting de código
+## Stack
 
-## 📚 Sobre
+- Next.js 16 (App Router), React 19, TypeScript
+- Tailwind CSS v4, Base UI, lucide-react
+- tRPC + TanStack React Query
+- PostgreSQL + Drizzle ORM
+- Shiki + highlight.js
+- Takumi ImageResponse (`@takumi-rs/image-response`) for Open Graph images
 
-Este projeto foi construído durante o **NLW** (Next Level Week) da **Rocketseat**, um evento gratuito de imersão em tecnologias web modernas.
+## Quick Start
+
+1. Install dependencies:
+
+```bash
+pnpm install
+```
+
+2. Configure environment variables (`.env`):
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/nlw_operator
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-2.0-flash
+```
+
+3. Push database schema:
+
+```bash
+pnpm db:push
+```
+
+4. Run development server:
+
+```bash
+pnpm dev
+```
+
+Open: `http://localhost:3000`
+
+## Scripts
+
+- `pnpm dev` - start dev server
+- `pnpm build` - production build
+- `pnpm start` - start production server
+- `pnpm lint` - biome check
+- `pnpm format` - biome format
+- `pnpm db:push` - push schema
+- `pnpm db:studio` - open drizzle studio
+- `pnpm db:migrate` - run migrations
+- `pnpm db:seed` - seed database
+
+## Features
+
+- Code input with syntax highlighting and language auto-detection
+- Serious mode and roast mode analysis
+- Dynamic roast result page with score, verdict, issues, and suggested fix
+- Home leaderboard and paginated full leaderboard
+- Dynamic Open Graph image per roast result
 
 ---
 
-<p align="center">Feito com ☕ por @anomalyco</p>
+Built during Rocketseat NLW.

@@ -9,6 +9,29 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   showLineNumbers?: boolean;
 }
 
+const SHIKI_SUPPORTED_LANGUAGES = new Set([
+  'javascript',
+  'typescript',
+  'python',
+  'java',
+  'go',
+  'rust',
+  'ruby',
+  'php',
+  'sql',
+  'html',
+  'css',
+  'c',
+  'cpp',
+  'csharp',
+  'json',
+  'markdown',
+  'bash',
+  'shell',
+  'text',
+  'plaintext',
+]);
+
 export async function CodeBlock({
   code,
   language = 'javascript',
@@ -22,25 +45,32 @@ export async function CodeBlock({
   const lightTheme = 'vesper';
   const darkTheme = 'vesper';
 
+  const normalizedLanguage = SHIKI_SUPPORTED_LANGUAGES.has(language)
+    ? language
+    : 'text';
+
   const html = await codeToHtml(code, {
-    lang: language,
+    lang: normalizedLanguage,
     themes: {
       light: lightTheme,
       dark: darkTheme,
     },
-    defaultColor: false,
   });
+
+  const normalizedHtml = html
+    .replace(/background-color:[^;"']+;?/gi, 'background-color: transparent;')
+    .replace(/background:[^;"']+;?/gi, 'background: transparent;');
 
   const lines = code.split('\n');
 
   return (
     <div
-      className={twMerge('w-full overflow-hidden bg-input', className)}
+      className={twMerge('w-full overflow-hidden bg-[#111111]', className)}
       {...props}
     >
       <div className="flex">
         {showLineNumbers && (
-          <div className="flex flex-col gap-1.5 py-3 pr-3 pl-[10px] border-r border-border-primary bg-surface text-right min-w-[40px]">
+          <div className="flex flex-col gap-1.5 py-3 pr-3 pl-[10px] border-r border-border-primary bg-[#111111] text-right min-w-[40px]">
             {lines.map((_, i) => (
               // biome-disable-next-line lint/suspicious/noArrayIndexKey
               <span
@@ -52,11 +82,11 @@ export async function CodeBlock({
             ))}
           </div>
         )}
-        <div className="min-w-0 flex-1 overflow-x-auto p-3">
+        <div className="min-w-0 flex-1 overflow-x-auto bg-[#111111] p-3">
           {/* eslint-disable-next-line react/no-dangerously-set-inner-html */}
           <div
             className="shiki-output"
-            dangerouslySetInnerHTML={{ __html: html }}
+            dangerouslySetInnerHTML={{ __html: normalizedHtml }}
           />
         </div>
       </div>

@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { CodeBlock } from '@/components/ui/code-block';
 import { DiffLine } from '@/components/ui/diff-line';
 import { ScoreRing } from '@/components/ui/score-ring';
+import { getVerdictByScore } from '@/lib/roast/analyze-code';
 import { serverTrpc } from '@/trpc/rsc';
 
 interface RoastResultView {
@@ -31,6 +32,14 @@ interface RoastResultView {
     variant: 'removed' | 'added' | 'context';
     code: string;
   }>;
+}
+
+function getVerdictBadgeVariant(
+  score: number
+): 'critical' | 'warning' | 'good' {
+  if (score >= 8.5) return 'good';
+  if (score >= 5) return 'warning';
+  return 'critical';
 }
 
 function toIssueVariant(value: unknown): 'critical' | 'warning' | 'success' {
@@ -81,8 +90,7 @@ function normalizeAnalysisResult(analysis: {
 
   return {
     score: Number(analysis.score ?? 0),
-    verdict:
-      typeof raw.verdict === 'string' ? raw.verdict : 'analysis_completed',
+    verdict: getVerdictByScore(Number(analysis.score ?? 0)),
     title:
       typeof raw.title === 'string'
         ? raw.title
@@ -174,20 +182,22 @@ async function RoastResultContent({
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-background">
-      <div className="max-w-[960px] mx-auto px-10 py-10 space-y-10">
-        <div className="flex items-center gap-12">
+      <div className="mx-auto w-full max-w-[960px] space-y-10 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
           <ScoreRing score={roastData.score} />
-          <div className="flex flex-col gap-4">
-            <Badge variant="verdict">verdict: {roastData.verdict}</Badge>
-            <p className="font-mono font-normal text-xl text-foreground max-w-[500px]">
+          <div className="flex flex-1 flex-col gap-4">
+            <Badge variant={getVerdictBadgeVariant(roastData.score)}>
+              verdict: {roastData.verdict}
+            </Badge>
+            <p className="max-w-full font-mono text-lg text-foreground sm:text-xl lg:max-w-[500px]">
               &quot;{roastData.title}&quot;
             </p>
             {roastData.roastComment ? (
-              <p className="font-mono font-normal text-sm text-accent-red max-w-[520px]">
+              <p className="max-w-full font-mono text-sm text-accent-red lg:max-w-[520px]">
                 {roastData.roastComment}
               </p>
             ) : null}
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <span className="font-mono font-normal text-xs text-text-tertiary">
                 lang: {roastData.language}
               </span>
@@ -230,7 +240,7 @@ async function RoastResultContent({
               detailed_analysis
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {roastData.issues.map((issue, index) => (
               // biome-disable-next-line lint/suspicious/noArrayIndexKey
               <AnalysisCardRoot key={index} variant={issue.variant}>
@@ -255,7 +265,7 @@ async function RoastResultContent({
               suggested_fix
             </span>
           </div>
-          <div className="overflow-hidden rounded-lg border border-border-primary bg-input">
+          <div className="overflow-hidden rounded-lg border border-border-primary bg-[#111111]">
             <div className="flex items-center h-10 px-4 border-b border-border-primary">
               <span className="font-mono font-medium text-xs text-text-secondary">
                 your_code.{roastData.language} → improved_code.

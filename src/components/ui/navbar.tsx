@@ -18,7 +18,7 @@ export const Navbar = forwardRef<HTMLDivElement, NavbarProps>(
       <nav
         ref={ref}
         className={twMerge(
-          'flex items-center justify-between h-14 px-10 bg-background border-b border-border-primary',
+          'flex h-14 items-center justify-between bg-background px-4 sm:px-6 lg:px-10 border-b border-border-primary',
           className
         )}
         {...props}
@@ -31,7 +31,7 @@ export const Navbar = forwardRef<HTMLDivElement, NavbarProps>(
             {logoText}
           </span>
         </Link>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           {navLinks.map((link) => (
             <a
               key={link.href}

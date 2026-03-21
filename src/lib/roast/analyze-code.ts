@@ -160,11 +160,11 @@ function pickRoastLine(seed: string) {
   return ROAST_LINES[index];
 }
 
-function buildVerdict(score: number) {
+export function getVerdictByScore(score: number) {
   if (score >= 8.5) return 'excellent';
-  if (score >= 7) return 'solid';
-  if (score >= 5) return 'needs_improvement';
-  if (score >= 3) return 'poor';
+  if (score >= 5) return 'solid';
+  if (score >= 3.5) return 'needs_improvement';
+  if (score >= 2) return 'poor';
   return 'critical';
 }
 
@@ -317,7 +317,7 @@ export function mergeAnalysisOutputs({
         ]).slice(0, 6);
 
   const sourceAwareDiff =
-    primary.analysisResult.diff.length >= 2 &&
+    primary.analysisResult.diff.length >= 6 &&
     hasCodeReference(primary.analysisResult.diff, code) &&
     hasMeaningfulDiff(primary.analysisResult.diff)
       ? primary.analysisResult.diff
@@ -342,7 +342,7 @@ export function mergeAnalysisOutputs({
   return {
     score: qualityScore,
     analysisResult: {
-      verdict: buildVerdict(qualityScore),
+      verdict: getVerdictByScore(qualityScore),
       title: buildTitle(qualityScore, mode),
       issues,
       diff: sourceAwareDiff,
@@ -359,75 +359,118 @@ function buildDiff(code: string): AnalysisDiffLine[] {
     .filter(Boolean);
   const firstLine = lines[0] || '/* submitted code */';
 
-  const lineWithDebugLog = lines.find((line) =>
-    /console\.log\s*\(/i.test(line)
-  );
-  if (lineWithDebugLog) {
-    return [
-      { variant: 'context', code: firstLine },
-      { variant: 'removed', code: lineWithDebugLog },
-      {
-        variant: 'added',
-        code: lineWithDebugLog.replace(
-          /console\.log\s*\((.*)\)/i,
-          'logger.debug($1)'
-        ),
-      },
-    ];
+  const diff: AnalysisDiffLine[] = [{ variant: 'context', code: firstLine }];
+  const pushContextualChange = (removed: string, added: string) => {
+    if (removed.trim() === added.trim()) return;
+    diff.push({ variant: 'removed', code: removed });
+    diff.push({ variant: 'added', code: added });
+  };
+
+  let appliedChanges = 0;
+
+  for (const line of lines) {
+    if (appliedChanges >= 5) break;
+
+    if (/console\.log\s*\(/i.test(line)) {
+      pushContextualChange(
+        line,
+        line.replace(/console\.log\s*\((.*)\)/i, 'logger.debug($1)')
+      );
+      appliedChanges += 1;
+      continue;
+    }
+
+    if (/eval\s*\(/i.test(line)) {
+      pushContextualChange(
+        line,
+        line.replace(/eval\s*\((.*)\)/i, 'safeExpressionParser($1)')
+      );
+      appliedChanges += 1;
+      continue;
+    }
+
+    if (/SELECT\s+\*/i.test(line)) {
+      pushContextualChange(
+        line,
+        line.replace(/SELECT\s+\*/i, 'SELECT id, name')
+      );
+      appliedChanges += 1;
+      continue;
+    }
+
+    if (/\bvar\b/.test(line)) {
+      pushContextualChange(line, line.replace(/\bvar\b/g, 'const'));
+      appliedChanges += 1;
+      continue;
+    }
+
+    if (/==[^=]/.test(line)) {
+      pushContextualChange(line, line.replace(/==/g, '==='));
+      appliedChanges += 1;
+    }
   }
 
-  const lineWithEval = lines.find((line) => /eval\s*\(/i.test(line));
-  if (lineWithEval) {
-    return [
-      { variant: 'context', code: firstLine },
-      { variant: 'removed', code: lineWithEval },
-      {
-        variant: 'added',
-        code: lineWithEval.replace(
-          /eval\s*\((.*)\)/i,
-          'safeExpressionParser($1)'
-        ),
-      },
-    ];
-  }
-
-  const lineWithSelectAll = lines.find((line) => /SELECT\s+\*/i.test(line));
-  if (lineWithSelectAll) {
-    return [
-      { variant: 'context', code: firstLine },
-      { variant: 'removed', code: lineWithSelectAll },
-      {
-        variant: 'added',
-        code: lineWithSelectAll.replace(/SELECT\s+\*/i, 'SELECT id, name'),
-      },
-    ];
-  }
-
-  const lineWithVar = lines.find((line) => /\bvar\b/.test(line));
-  if (lineWithVar) {
-    return [
-      { variant: 'context', code: firstLine },
-      { variant: 'removed', code: lineWithVar },
-      { variant: 'added', code: lineWithVar.replace(/\bvar\b/, 'const') },
-    ];
-  }
-
-  const lineWithLooseEquality = lines.find((line) => /==[^=]/.test(line));
-  if (lineWithLooseEquality) {
-    return [
-      { variant: 'context', code: firstLine },
-      { variant: 'removed', code: lineWithLooseEquality },
-      { variant: 'added', code: lineWithLooseEquality.replace(/==/g, '===') },
-    ];
-  }
-
-  return [
-    { variant: 'context', code: firstLine },
-    {
+  if (
+    !/try\s*\{/.test(code) &&
+    /(async\s+function|await\s|fetch\s*\()/i.test(code)
+  ) {
+    diff.push({
       variant: 'added',
-      code: '// suggestion: split complex logic into smaller pure functions',
-    },
-  ];
+      code: 'try {',
+    });
+    diff.push({
+      variant: 'added',
+      code: '  // execute async operation',
+    });
+    diff.push({
+      variant: 'added',
+      code: '} catch (error) {',
+    });
+    diff.push({
+      variant: 'added',
+      code: "  throw new Error('operation failed safely');",
+    });
+    diff.push({
+      variant: 'added',
+      code: '}',
+    });
+  }
+
+  if (!/if\s*\(!?[a-zA-Z_$][\w$]*\)/.test(code)) {
+    diff.push({
+      variant: 'added',
+      code: 'if (!input) {',
+    });
+    diff.push({
+      variant: 'added',
+      code: "  throw new Error('input is required');",
+    });
+    diff.push({
+      variant: 'added',
+      code: '}',
+    });
+  }
+
+  if (diff.filter((line) => line.variant === 'removed').length === 0) {
+    const lineToImprove = lines.find((line) => line.length > 0) ?? firstLine;
+    pushContextualChange(
+      lineToImprove,
+      `${lineToImprove} // improve naming, validation and error handling`
+    );
+  }
+
+  if (diff.filter((line) => line.variant === 'added').length < 4) {
+    diff.push({
+      variant: 'added',
+      code: '// suggestion: extract repeated logic into a pure helper function',
+    });
+    diff.push({
+      variant: 'added',
+      code: '// suggestion: add typed return values for safer refactors',
+    });
+  }
+
+  return diff.slice(0, 16);
 }
 
 export function analyzeCodeSubmission({
@@ -492,7 +535,7 @@ export function analyzeCodeSubmission({
   return {
     score: qualityScore,
     analysisResult: {
-      verdict: buildVerdict(qualityScore),
+      verdict: getVerdictByScore(qualityScore),
       title: buildTitle(qualityScore, mode),
       issues: issues.slice(0, 6),
       diff: buildDiff(normalizedCode),

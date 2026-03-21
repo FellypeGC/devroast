@@ -111,6 +111,14 @@
     background: transparent;
   }
 
+  .shiki-output .shiki {
+    background: transparent !important;
+  }
+
+  .shiki-output .shiki span {
+    background: transparent !important;
+  }
+
   .shiki-output code {
     font-family: inherit;
     font-size: inherit;
@@ -139,5 +147,33 @@
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: #3a3a3a #1a1a1a;
+  }
+
+  .editor-scrollbar::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .editor-scrollbar::-webkit-scrollbar-track {
+    background: #111111;
+  }
+
+  .editor-scrollbar::-webkit-scrollbar-thumb {
+    background: #2f2f2f;
+    border: 2px solid #111111;
+    border-radius: 999px;
+  }
+
+  .editor-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #4a4a4a;
+  }
+
+  .editor-scrollbar::-webkit-scrollbar-corner {
+    background: #111111;
+  }
+
+  .editor-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #2f2f2f #111111;
   }
 }

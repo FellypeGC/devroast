@@ -1,4 +1,3 @@
-import { cacheLife, cacheTag } from 'next/cache';
 import Link from 'next/link';
 import { serverTrpc } from '@/trpc/rsc';
 import { ShameLeaderboard } from './shame-leaderboard';
@@ -7,24 +6,17 @@ interface FullShameLeaderboardProps {
   page?: number;
 }
 
-async function getFullShameLeaderboardData(page: number) {
-  'use cache';
-  cacheLife('hours');
-  cacheTag('leaderboard');
-
-  return serverTrpc.leaderboard.getPaginatedShameLeaderboard({
-    page,
-    limit: 20,
-  });
-}
-
 export async function FullShameLeaderboard({
   page = 1,
 }: FullShameLeaderboardProps) {
-  const data = await getFullShameLeaderboardData(page);
+  const data = await serverTrpc.leaderboard.getPaginatedShameLeaderboard({
+    page,
+    limit: 20,
+  });
 
   const prevPageHref = `/leaderboard?page=${Math.max(1, data.page - 1)}`;
   const nextPageHref = `/leaderboard?page=${data.page + 1}`;
+  const startRank = (data.page - 1) * 20;
 
   return (
     <div className="space-y-5">
@@ -45,9 +37,13 @@ export async function FullShameLeaderboard({
       </div>
 
       <ShameLeaderboard
-        items={data.items}
+        items={data.items.map((item) => ({
+          ...item,
+          score: item.score ? Number(item.score).toFixed(1) : null,
+        }))}
         totalCount={data.totalCount}
         showFooter={false}
+        rankOffset={startRank}
       />
 
       <div className="flex items-center justify-end gap-2">

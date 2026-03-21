@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 import type { NewAnalysis } from '@/db/schema';
 import type { AnalyzeCodeOutput } from './analyze-code';
+import { getVerdictByScore } from './analyze-code';
 
 const ai = new GoogleGenAI({});
 
@@ -76,10 +77,7 @@ function normalizeResponse(
   return {
     score: qualityScore,
     analysisResult: {
-      verdict:
-        typeof payload.verdict === 'string' && payload.verdict.length > 0
-          ? payload.verdict
-          : 'analysis_completed',
+      verdict: getVerdictByScore(qualityScore),
       title:
         typeof payload.title === 'string' && payload.title.length > 0
           ? payload.title

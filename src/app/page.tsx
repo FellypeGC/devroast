@@ -7,7 +7,7 @@ import { MetricsContainer } from '@/components/metrics';
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-[960px] mx-auto px-10 py-20 space-y-8">
+      <div className="mx-auto w-full max-w-[960px] space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <span className="font-mono font-bold text-[36px] text-accent-green">
@@ -17,7 +17,7 @@ export default function Home() {
               paste your code. get roasted.
             </span>
           </div>
-          <code className="font-mono font-normal text-sm text-text-secondary block w-[780px]">
+          <code className="block max-w-full font-mono text-sm text-text-secondary">
             {
               "// drop your code below and we'll rate it — brutally honest or full roast mode"
             }
@@ -28,8 +28,8 @@ export default function Home() {
 
         <MetricsContainer />
 
-        <div className="space-y-6 w-[960px]">
-          <div className="flex items-center justify-between">
+        <div className="w-full space-y-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <span className="font-mono font-bold text-xl text-accent-green">
                 {'//'}

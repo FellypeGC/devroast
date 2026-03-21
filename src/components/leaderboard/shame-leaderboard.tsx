@@ -8,6 +8,7 @@ export interface ShameLeaderboardProps {
   items: Analysis[];
   totalCount: number;
   showFooter?: boolean;
+  rankOffset?: number;
 }
 
 async function ShameLeaderboardCodeCell({
@@ -25,31 +26,31 @@ async function ShameLeaderboardCodeCell({
 
   return (
     <div className="rounded-lg border border-border-primary overflow-hidden">
-      <div className="flex items-center h-10 border-b border-border-primary bg-surface px-3">
-        <div className="w-[50px] shrink-0 pt-0.5">
+      <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border-primary bg-surface px-3 py-2 sm:h-10 sm:flex-nowrap sm:py-0">
+        <div className="min-w-[44px] shrink-0 pt-0.5">
           <span className="font-mono text-xs text-text-secondary">#</span>
           <span className="font-mono text-xs text-accent-amber">{rank}</span>
         </div>
-        <div className="w-[140px] shrink-0 pt-0.5">
+        <div className="min-w-[120px] shrink-0 pt-0.5">
           <span className="font-mono text-xs text-text-secondary">score: </span>
           <span className="font-mono text-xs font-bold text-accent-red">
             {Number(score ?? 0).toFixed(1)}
           </span>
         </div>
-        <div className="flex-1 min-w-0" />
-        <div className="w-[100px] shrink-0 pt-0.5">
+        <div className="hidden flex-1 min-w-0 sm:block" />
+        <div className="min-w-[90px] shrink-0 pt-0.5 sm:text-right">
           <span className="font-mono text-xs text-text-secondary">
             {language}
           </span>
         </div>
       </div>
 
-      <CollapsibleCodePreview lineCount={lineCount}>
+      <CollapsibleCodePreview lineCount={lineCount} className="bg-[#111111]">
         <CodeBlock
           code={code}
           language={language}
           showLineNumbers
-          className="bg-input"
+          className="bg-[#111111]"
         />
       </CollapsibleCodePreview>
     </div>
@@ -60,6 +61,7 @@ export async function ShameLeaderboard({
   items,
   totalCount,
   showFooter = true,
+  rankOffset = 0,
 }: ShameLeaderboardProps) {
   return (
     <>
@@ -68,7 +70,7 @@ export async function ShameLeaderboard({
           items.map((item, index) => (
             <ShameLeaderboardCodeCell
               key={item.id}
-              rank={index + 1}
+              rank={rankOffset + index + 1}
               score={item.score}
               code={item.code}
               language={item.language}

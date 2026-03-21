@@ -7,6 +7,8 @@ import { codeToHtml } from 'shiki';
 
 const LINE_COUNT = 16;
 const MAX_CHARACTERS = 2000;
+const LINE_HEIGHT = 24;
+const EDITOR_VIEWPORT_HEIGHT = LINE_COUNT * LINE_HEIGHT;
 
 const LANGUAGES = [
   'javascript',
@@ -179,11 +181,12 @@ export function CodeEditor({
   const [hasDetected, setHasDetected] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLDivElement>(null);
+  const lineNumbersRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const displayValue = value ?? internalValue;
 
-  const linesCount = displayValue.split('\n').length;
+  const linesCount = Math.max(1, displayValue.split('\n').length);
   const dynamicLineCount = Math.max(linesCount, LINE_COUNT);
   const lineNumbers = Array.from({ length: dynamicLineCount }, (_, i) => i + 1);
 
@@ -237,8 +240,10 @@ export function CodeEditor({
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const val = e.target.value;
-      setInternalValue(val);
-      onValueChange?.(val);
+      const nextValue =
+        val.length > MAX_CHARACTERS ? val.slice(0, MAX_CHARACTERS) : val;
+      setInternalValue(nextValue);
+      onValueChange?.(nextValue);
     },
     [onValueChange]
   );
@@ -273,15 +278,22 @@ export function CodeEditor({
   const handleScroll = useCallback(() => {
     const textarea = textareaRef.current;
     const highlight = highlightRef.current;
+    const lineNumbers = lineNumbersRef.current;
+
     if (textarea && highlight) {
       highlight.scrollTop = textarea.scrollTop;
+      highlight.scrollLeft = textarea.scrollLeft;
+    }
+
+    if (textarea && lineNumbers) {
+      lineNumbers.scrollTop = textarea.scrollTop;
     }
   }, []);
 
   const displayLanguage = selectedLanguage || language;
 
   return (
-    <div className="w-[780px] rounded-lg border border-border-primary bg-[#0f0f0f] overflow-hidden">
+    <div className="w-full max-w-[780px] overflow-hidden rounded-lg border border-border-primary bg-[#111111]">
       {/* Window Header */}
       <div className="flex items-center justify-between h-10 px-4 border-b border-border-primary bg-surface">
         <div className="flex items-center gap-2">
@@ -335,44 +347,47 @@ export function CodeEditor({
       </div>
 
       {/* Editor */}
-      <div className="flex h-[384px]">
+      <div className="flex" style={{ height: EDITOR_VIEWPORT_HEIGHT }}>
         {/* Line Numbers */}
-        <div className="w-10 shrink-0 bg-surface border-r border-border-primary">
-          {lineNumbers.map((num) => (
-            <div
-              key={num}
-              className="font-mono text-xs text-text-tertiary text-right pr-2"
-              style={{ height: 24, lineHeight: '24px' }}
-            >
-              {num}
-            </div>
-          ))}
+        <div
+          ref={lineNumbersRef}
+          className="w-10 shrink-0 bg-surface border-r border-border-primary overflow-hidden"
+        >
+          <div style={{ minHeight: dynamicLineCount * LINE_HEIGHT }}>
+            {lineNumbers.map((num) => (
+              <div
+                key={num}
+                className="font-mono text-xs text-text-tertiary text-right pr-2"
+                style={{ height: LINE_HEIGHT, lineHeight: `${LINE_HEIGHT}px` }}
+              >
+                {num}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Content */}
-        <div className="flex-1 relative bg-[#0f0f0f] overflow-hidden">
-          <div
-            className="absolute inset-0 overflow-auto custom-scrollbar"
-            ref={highlightRef}
-          >
+        <div className="flex-1 relative bg-[#111111] overflow-hidden">
+          <div className="absolute inset-0 overflow-hidden" ref={highlightRef}>
             <pre
               className="font-mono text-xs m-0 whitespace-pre"
               style={{
-                lineHeight: '24px',
+                lineHeight: `${LINE_HEIGHT}px`,
                 paddingLeft: '16px',
                 paddingRight: '16px',
                 margin: 0,
+                minHeight: dynamicLineCount * LINE_HEIGHT,
               }}
             >
               {isHighlighting ? (
                 <code className="shiki-output">{displayValue || '\u00A0'}</code>
               ) : (
-                <code
+                <div
                   className="shiki-output"
                   dangerouslySetInnerHTML={{
                     __html:
                       highlightedHtml ||
-                      (displayValue ? displayValue : '\u00A0'),
+                      `<code>${displayValue || '\u00A0'}</code>`,
                   }}
                 />
               )}
@@ -388,10 +403,11 @@ export function CodeEditor({
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
-            className="absolute top-0 left-0 w-full h-full font-mono text-xs resize-none outline-none bg-transparent text-transparent placeholder:text-text-tertiary placeholder:opacity-100 caret-[#f8f8f2] whitespace-pre"
+            wrap="off"
+            className="editor-scrollbar absolute top-0 left-0 w-full h-full overflow-auto font-mono text-xs resize-none outline-none bg-transparent text-transparent placeholder:text-text-tertiary placeholder:opacity-100 caret-[#f8f8f2] whitespace-pre"
             style={{
               fontFamily: '"JetBrains Mono", monospace',
-              lineHeight: '24px',
+              lineHeight: `${LINE_HEIGHT}px`,
               paddingLeft: '16px',
               paddingRight: '16px',
             }}

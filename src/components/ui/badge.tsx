@@ -10,14 +10,14 @@ const variantDotStyles = {
   critical: 'bg-accent-red',
   warning: 'bg-accent-amber',
   good: 'bg-accent-green',
-  verdict: 'bg-accent-red',
+  verdict: 'bg-text-secondary',
 };
 
 const variantTextStyles = {
   critical: 'text-accent-red',
   warning: 'text-accent-amber',
   good: 'text-accent-green',
-  verdict: 'text-accent-red',
+  verdict: 'text-text-secondary',
 };
 
 export const Badge = forwardRef<HTMLDivElement, BadgeProps>(

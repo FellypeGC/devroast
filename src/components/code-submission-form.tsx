@@ -35,8 +35,8 @@ export function CodeSubmissionForm() {
     <>
       <CodeEditor onValueChange={setCode} onLanguageChange={setLanguage} />
 
-      <div className="flex items-center justify-between w-[780px]">
-        <div className="flex items-center gap-2.5">
+      <div className="flex w-full max-w-[780px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Toggle
             label="roast mode"
             checked={isRoastMode}
@@ -52,7 +52,7 @@ export function CodeSubmissionForm() {
       </div>
 
       {createAnalysis.error ? (
-        <p className="w-[780px] font-mono text-xs text-accent-red">
+        <p className="w-full max-w-[780px] font-mono text-xs text-accent-red">
           failed to roast your code. try again.
         </p>
       ) : null}

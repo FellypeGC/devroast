@@ -47,7 +47,7 @@ export async function getAverageScore() {
 export async function getShameLeaderboard(limit = 3) {
   const [topThree, totalResult] = await Promise.all([
     db.execute<Analysis>(
-      sql`SELECT id, code, language, score FROM analyses WHERE score IS NOT NULL ORDER BY score DESC NULLS LAST LIMIT ${limit}`
+      sql`SELECT id, code, language, score FROM analyses WHERE score IS NOT NULL ORDER BY score ASC NULLS LAST, created_at DESC, id DESC LIMIT ${limit}`
     ),
     db.execute<{ count: string }>(sql`SELECT COUNT(*) as count FROM analyses`),
   ]);
@@ -65,7 +65,7 @@ export async function getPaginatedShameLeaderboard(limit = 20, page = 1) {
 
   const [items, totalResult] = await Promise.all([
     db.execute<Analysis>(
-      sql`SELECT id, code, language, score FROM analyses WHERE score IS NOT NULL ORDER BY score DESC NULLS LAST LIMIT ${safeLimit} OFFSET ${offset}`
+      sql`SELECT id, code, language, score FROM analyses WHERE score IS NOT NULL ORDER BY score ASC NULLS LAST, created_at DESC, id DESC LIMIT ${safeLimit} OFFSET ${offset}`
     ),
     db.execute<{ count: string }>(
       sql`SELECT COUNT(*) as count FROM analyses WHERE score IS NOT NULL`
