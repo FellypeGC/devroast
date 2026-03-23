@@ -41,7 +41,7 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(
           aria-checked={isChecked}
           onClick={handleClick}
           className={twMerge(
-            'relative inline-flex h-[22px] w-10 items-center rounded-[11px] p-[3px] transition-colors',
+            'relative inline-flex h-5.5 w-10 items-center rounded-[11px] p-0.75 transition-colors',
             isChecked ? 'bg-accent-green' : 'bg-border-primary'
           )}
           {...props}

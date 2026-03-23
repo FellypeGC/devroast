@@ -7,7 +7,7 @@ import { MetricsContainer } from '@/components/metrics';
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-[960px] space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
+      <div className="mx-auto w-full max-w-240 space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <span className="font-mono font-bold text-[36px] text-accent-green">

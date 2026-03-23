@@ -23,7 +23,7 @@ export const ScoreRing = forwardRef<HTMLDivElement, ScoreRingProps>(
       <div
         ref={ref}
         className={twMerge(
-          'relative inline-flex items-center justify-center w-[180px] h-[180px]',
+          'relative inline-flex items-center justify-center w-45 h-45',
           className
         )}
         {...props}

@@ -182,18 +182,18 @@ async function RoastResultContent({
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-background">
-      <div className="mx-auto w-full max-w-[960px] space-y-10 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+      <div className="mx-auto w-full max-w-240 space-y-10 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
           <ScoreRing score={roastData.score} />
           <div className="flex flex-1 flex-col gap-4">
             <Badge variant={getVerdictBadgeVariant(roastData.score)}>
               verdict: {roastData.verdict}
             </Badge>
-            <p className="max-w-full font-mono text-lg text-foreground sm:text-xl lg:max-w-[500px]">
+            <p className="max-w-full font-mono text-lg text-foreground sm:text-xl lg:max-w-125">
               &quot;{roastData.title}&quot;
             </p>
             {roastData.roastComment ? (
-              <p className="max-w-full font-mono text-sm text-accent-red lg:max-w-[520px]">
+              <p className="max-w-full font-mono text-sm text-accent-red lg:max-w-130">
                 {roastData.roastComment}
               </p>
             ) : null}
@@ -288,7 +288,7 @@ async function RoastResultContent({
 function RoastResultLoadingFallback() {
   return (
     <div className="min-h-[calc(100vh-56px)] bg-background">
-      <div className="max-w-[960px] mx-auto px-10 py-10">
+      <div className="max-w-240 mx-auto px-10 py-10">
         <p className="font-mono text-sm text-text-tertiary">loading roast...</p>
       </div>
     </div>

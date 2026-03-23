@@ -32,7 +32,7 @@ export const AnalysisCardRoot = forwardRef<HTMLDivElement, AnalysisCardRootProps
         <div
           ref={ref}
           className={twMerge(
-            'w-full max-w-[480px] rounded-lg border border-border-primary bg-card p-5',
+            'w-full max-w-120 rounded-lg border border-border-primary bg-card p-5',
             className
           )}
           {...props}

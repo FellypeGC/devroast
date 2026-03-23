@@ -70,7 +70,7 @@ export async function CodeBlock({
     >
       <div className="flex">
         {showLineNumbers && (
-          <div className="flex flex-col gap-1.5 py-3 pr-3 pl-[10px] border-r border-border-primary bg-[#111111] text-right min-w-[40px]">
+          <div className="flex flex-col gap-1.5 py-3 pr-3 pl-2.5 border-r border-border-primary bg-[#111111] text-right min-w-10">
             {lines.map((_, i) => (
               // biome-disable-next-line lint/suspicious/noArrayIndexKey
               <span

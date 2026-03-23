@@ -50,7 +50,7 @@ export function CollapsibleCodePreview({
         </div>
         <div
           className={twMerge(
-            'pointer-events-none absolute right-0 bottom-0 left-0 h-14 bg-gradient-to-t from-[#111111] via-[#111111]/60 to-transparent transition-opacity duration-300',
+            'pointer-events-none absolute right-0 bottom-0 left-0 h-14 bg-linear-to-t from-[#111111] via-[#111111]/60 to-transparent transition-opacity duration-300',
             open && 'opacity-0'
           )}
         />

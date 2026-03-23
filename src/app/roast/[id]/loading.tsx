@@ -3,13 +3,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function RoastResultLoading() {
   return (
     <div className="min-h-[calc(100vh-56px)] bg-background">
-      <div className="mx-auto w-full max-w-[960px] space-y-10 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+      <div className="mx-auto w-full max-w-240 space-y-10 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
-          <Skeleton className="h-[140px] w-[140px] rounded-full sm:h-[180px] sm:w-[180px]" />
+          <Skeleton className="h-35 w-35 rounded-full sm:h-45 sm:w-45" />
           <div className="space-y-4 flex-1">
             <Skeleton className="h-4 w-44" />
-            <Skeleton className="h-7 w-full max-w-[520px]" />
-            <Skeleton className="h-4 w-full max-w-[420px]" />
+            <Skeleton className="h-7 w-full max-w-130" />
+            <Skeleton className="h-4 w-full max-w-105" />
             <div className="flex items-center gap-4">
               <Skeleton className="h-3 w-24" />
               <Skeleton className="h-3 w-2" />
